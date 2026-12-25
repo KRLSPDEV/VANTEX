@@ -1,14 +1,15 @@
 package dev.krlspdev.vantex.gui;
 
 import dev.krlspdev.vantex.config.VantexConfig;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Lightweight VANTEX control panel. */
+/** Lightweight VANTEX control panel with live client telemetry. */
 public final class VantexScreen extends Screen {
-    private static final int PANEL_WIDTH = 310;
-    private static final int PANEL_HEIGHT = 220;
+    private static final int PANEL_WIDTH = 330;
+    private static final int PANEL_HEIGHT = 286;
     private int left;
     private int top;
 
@@ -35,24 +36,49 @@ public final class VantexScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("VANTEX"), left + 18, top + 17, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, Text.literal("PERFORMANCE CONTROL"), left + 18, top + 31, 0xFFB7A4D8);
 
-        drawFeature(context, mouseX, mouseY, top + 55, "Particle distance culling",
+        drawFeature(context, top + 55, "Particle distance culling",
                 VantexConfig.isParticleDistanceCullingEnabled(),
                 "Limit: " + (int) VantexConfig.getMaxParticleDistance() + " blocks");
-        drawFeature(context, mouseX, mouseY, top + 105, "Entity distance culling",
+        drawFeature(context, top + 105, "Entity distance culling",
                 VantexConfig.isEntityDistanceCullingEnabled(),
                 "Limit: " + (int) VantexConfig.getMaxEntityDistance() + " blocks");
 
+        context.drawTextWithShadow(textRenderer, Text.literal("LIVE PERFORMANCE"), left + 18, top + 158, 0xFFB98BFF);
+        context.fill(left + 16, top + 174, left + PANEL_WIDTH - 16, top + 175, 0xFF343044);
+
+        int fps = MinecraftClient.getCurrentFps();
+        Runtime runtime = Runtime.getRuntime();
+        long usedMiB = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+        long maxMiB = runtime.maxMemory() / (1024L * 1024L);
+        long allocatedMiB = runtime.totalMemory() / (1024L * 1024L);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("FPS"), left + 20, top + 185, 0xFFAAA6B8);
+        context.drawTextWithShadow(textRenderer, Text.literal(Integer.toString(fps)), left + 72, top + 185, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.literal("MEMORY"), left + 150, top + 185, 0xFFAAA6B8);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(usedMiB + " / " + maxMiB + " MiB"), left + 220, top + 185, 0xFFFFFFFF);
+
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("Allocated: " + allocatedMiB + " MiB  •  Java heap in use: " + usedMiB + " MiB"),
+                left + 20, top + 203, 0xFFAAA6B8);
+
+        String particleState = VantexConfig.isParticleDistanceCullingEnabled() ? "Particle: ON" : "Particle: OFF";
+        String entityState = VantexConfig.isEntityDistanceCullingEnabled() ? "Entity: ON" : "Entity: OFF";
+        context.drawTextWithShadow(textRenderer, Text.literal(particleState), left + 20, top + 224,
+                VantexConfig.isParticleDistanceCullingEnabled() ? 0xFFB98BFF : 0xFF888899);
+        context.drawTextWithShadow(textRenderer, Text.literal(entityState), left + 150, top + 224,
+                VantexConfig.isEntityDistanceCullingEnabled() ? 0xFFB98BFF : 0xFF888899);
+
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Click a feature to toggle it. Use +/- to adjust range."),
-                left + 18, top + 166, 0xFFAAA6B8);
+                left + 18, top + 250, 0xFFAAA6B8);
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Right Shift  •  ESC to close"),
-                left + 18, top + 190, 0xFF9B5CFF);
+                left + 18, top + 268, 0xFF9B5CFF);
         super.render(context, mouseX, mouseY, delta);
     }
 
-    private void drawFeature(DrawContext context, int mouseX, int mouseY, int y,
-                             String name, boolean enabled, String range) {
+    private void drawFeature(DrawContext context, int y, String name, boolean enabled, String range) {
         int x1 = left + 16;
         int x2 = left + PANEL_WIDTH - 16;
         context.fill(x1, y, x2, y + 42, 0xFF191B28);
