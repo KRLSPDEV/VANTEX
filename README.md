@@ -2,7 +2,19 @@
 
 **A custom Minecraft Java client focused on efficient rendering, genuine FPS improvements, and smooth gameplay.**
 
-VANTEX is being developed for **Minecraft Java Edition 1.21.11** using Java 21 and the Fabric toolchain as its client integration layer. The goal is to build VANTEX-owned performance systems and a custom in-game interface rather than simply bundle a collection of existing optimization mods.
+VANTEX targets **Minecraft Java Edition 1.21.11**, Java 21, and Fabric. The project is building its own performance systems and interface rather than simply bundling a collection of existing optimization mods.
+
+## Implemented
+
+### Particle distance culling
+
+- Skips drawing billboard particles beyond a configurable camera distance.
+- Particles continue ticking normally; only their rendering is skipped.
+- Default maximum distance: **96 blocks**.
+- Set `particleDistanceCulling=false` or `maxParticleDistance=0` in `config/vantex.properties` to disable the feature.
+- The setting is loaded at startup; restart Minecraft after editing the file.
+
+This is a configurable visibility/performance trade-off, not a guaranteed FPS increase. The actual effect depends on the world, particle count, graphics hardware, and other installed mods.
 
 ## Project goals
 
@@ -12,20 +24,20 @@ VANTEX is being developed for **Minecraft Java Edition 1.21.11** using Java 21 a
 - Keep background work lightweight.
 - Support desktop controls and investigate touchscreen-friendly layouts.
 
-## Planned development milestones
+## Roadmap
 
-1. **Foundation** — client entrypoint, build system, and automated build.
-2. **Particle visibility** — profile particle rendering and implement safe, configurable culling.
-3. **Entity visibility** — skip work for entities that cannot contribute to the frame.
+1. **Foundation** — Fabric client entrypoint and automated builds.
+2. **Particle culling** — configurable render-distance culling (first implementation).
+3. **Entity visibility** — profile and optimize entity rendering.
 4. **Chunk and render pipeline** — measure bottlenecks before optimizing.
-5. **VANTEX interface** — performance dashboard and focused settings.
-6. **Compatibility and testing** — verify supported launchers, graphics backends, and mod combinations.
+5. **VANTEX interface** — performance dashboard and in-game settings.
+6. **Compatibility testing** — Sodium, Iris, MobileGlues, Android launchers, and graphics drivers.
 
 ## Build
 
 Requirements:
 - Java Development Kit 21
-- Gradle 9.2.1 or compatible
+- Gradle 9.x
 - Internet access for first-time dependency downloads
 
 Run:
@@ -34,15 +46,11 @@ Run:
 gradle build
 ```
 
-The distributable JAR is written to `build/libs/`.
+The distributable remapped JAR is written to `build/libs/`.
 
 ## Current status
 
-The repository currently contains the initial Fabric client scaffold and a GitHub Actions build workflow. The performance features are planned and are **not yet implemented**. VANTEX will only claim a feature once it is implemented and tested.
-
-## Compatibility notes
-
-VANTEX is a client-side project. Compatibility with Sodium, Iris, MobileGlues, Android launchers, and specific graphics drivers must be tested feature by feature; it is not guaranteed by the initial scaffold.
+The initial Fabric scaffold and first particle culling implementation are committed. The GitHub Actions build must pass and the feature still needs in-game testing before it can be considered verified.
 
 ## License
 
