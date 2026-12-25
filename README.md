@@ -23,6 +23,13 @@ Both features are configurable in `config/vantex.properties`. Set the correspond
 
 These are configurable visibility/performance trade-offs, not guaranteed FPS increases. Their actual effect depends on the scene, entity/particle counts, graphics hardware, and other installed mods.
 
+### Live VANTEX menu and monitor
+
+- Open the in-game VANTEX panel with **Right Shift**.
+- Toggle particle and entity distance culling and adjust their configured ranges.
+- View the game's current FPS and Java heap memory usage (used, allocated, and maximum).
+- The monitor reads Minecraft's FPS counter and JVM memory values; it does not generate estimated or boosted FPS figures.
+
 ## Project goals
 
 - Genuine performance improvements; no fake FPS reporting.
@@ -37,7 +44,7 @@ These are configurable visibility/performance trade-offs, not guaranteed FPS inc
 2. **Visibility systems** — configurable particle and entity distance culling.
 3. **Occlusion research** — profile safe ways to skip hidden work without expensive per-frame checks.
 4. **Chunk and render pipeline** — measure bottlenecks before optimizing.
-5. **VANTEX interface** — performance dashboard and in-game settings.
+5. **VANTEX interface** — Right Shift menu, culling controls, live FPS and Java heap monitor.
 6. **Compatibility testing** — Sodium, Iris, MobileGlues, Android launchers, and graphics drivers.
 
 ## Build
