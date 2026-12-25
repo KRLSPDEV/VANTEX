@@ -3,7 +3,8 @@
   "package": "dev.krlspdev.vantex.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BillboardParticleMixin"
+    "BillboardParticleMixin",
+    "EntityRenderManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
