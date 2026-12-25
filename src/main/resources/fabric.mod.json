@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "vantex",
+  "version": "${version}",
+  "name": "VANTEX",
+  "description": "A custom Minecraft Java performance client focused on efficient rendering and smooth gameplay.",
+  "authors": ["KRLSPDEV"],
+  "contact": {
+    "sources": "https://github.com/KRLSPDEV/VANTEX"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.krlspdev.vantex.VantexClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
