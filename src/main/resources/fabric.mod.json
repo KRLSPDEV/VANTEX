@@ -15,6 +15,9 @@
       "dev.krlspdev.vantex.VantexClient"
     ]
   },
+  "mixins": [
+    "vantex.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "~1.21.11",
