@@ -2,6 +2,7 @@ package dev.krlspdev.vantex.gui;
 
 import dev.krlspdev.vantex.config.VantexConfig;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -46,7 +47,7 @@ public final class VantexScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("LIVE PERFORMANCE"), left + 18, top + 158, 0xFFB98BFF);
         context.fill(left + 16, top + 174, left + PANEL_WIDTH - 16, top + 175, 0xFF343044);
 
-        int fps = MinecraftClient.getCurrentFps();
+        int fps = MinecraftClient.getInstance().getCurrentFps();
         Runtime runtime = Runtime.getRuntime();
         long usedMiB = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
         long maxMiB = runtime.maxMemory() / (1024L * 1024L);
@@ -95,8 +96,12 @@ public final class VantexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_1) {
+            return super.mouseClicked(click, doubled);
+        }
+        double mouseX = click.x();
+        double mouseY = click.y();
         int particleY = top + 55;
         int entityY = top + 105;
         if (inside(mouseX, mouseY, left + 16, particleY, left + PANEL_WIDTH - 16, particleY + 42)) {
@@ -115,7 +120,7 @@ public final class VantexScreen extends Screen {
             }
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     private static boolean inside(double x, double y, int left, int top, int right, int bottom) {
