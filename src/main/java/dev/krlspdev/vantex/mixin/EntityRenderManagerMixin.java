@@ -5,7 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.Hostile;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -50,7 +50,7 @@ public abstract class EntityRenderManagerMixin {
     private void vantex$hideOccludedHostileMobs(Entity entity, Frustum frustum, double x, double y, double z,
                                                  CallbackInfoReturnable<Boolean> callbackInfo) {
         if (!callbackInfo.getReturnValue() || !VantexConfig.isHostileMobHideEnabled()
-                || !(entity instanceof Hostile)) return;
+                || !(entity instanceof Monster)) return;
 
         MinecraftClient client = MinecraftClient.getInstance();
         World world = client.world;
