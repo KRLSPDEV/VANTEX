@@ -23,7 +23,7 @@ Both features are configurable in `config/vantex.properties`. Set the correspond
 
 These are configurable visibility/performance trade-offs, not guaranteed FPS increases. Their actual effect depends on the scene, entity/particle counts, graphics hardware, and other installed mods.
 
-### Live VANTEX menu and monitor
+### Hostile Mob Hide\n\n- Optional `hostileMobHide` setting, disabled by default.\n- Uses short cached block line-of-sight checks on hostile mobs only. A hostile mob is kept visible when one of its sampled body points has a clear view.\n- The vanilla camera frustum test still runs first; this feature does not hide mobs based on distance.\n- Hostile mob AI, sounds, ticking, and world simulation are unchanged.\n\n### Live VANTEX menu and monitor
 
 - Open the in-game VANTEX panel with **Right Shift**.
 - Toggle particle and entity distance culling and adjust their configured ranges.
