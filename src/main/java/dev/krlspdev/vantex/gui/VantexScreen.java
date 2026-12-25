@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 /** Lightweight VANTEX control panel with live client telemetry. */
 public final class VantexScreen extends Screen {
     private static final int PANEL_WIDTH = 330;
-    private static final int PANEL_HEIGHT = 286;
+    private static final int PANEL_HEIGHT = 334;
     private int left;
     private int top;
 
@@ -44,8 +44,8 @@ public final class VantexScreen extends Screen {
                 VantexConfig.isEntityDistanceCullingEnabled(),
                 "Limit: " + (int) VantexConfig.getMaxEntityDistance() + " blocks");
 
-        context.drawTextWithShadow(textRenderer, Text.literal("LIVE PERFORMANCE"), left + 18, top + 158, 0xFFB98BFF);
-        context.fill(left + 16, top + 174, left + PANEL_WIDTH - 16, top + 175, 0xFF343044);
+        drawFeature(context, top + 155, "Hostile mob hide",\n                VantexConfig.isHostileMobHideEnabled(),\n                "Hide hostile mobs behind blocks");\n\n        context.drawTextWithShadow(textRenderer, Text.literal("LIVE PERFORMANCE"), left + 208, top + 18, 0xFFB98BFF);
+        context.fill(left + 16, top + 274, left + PANEL_WIDTH - 16, top + 225, 0xFF343044);
 
         int fps = MinecraftClient.getInstance().getCurrentFps();
         Runtime runtime = Runtime.getRuntime();
@@ -53,7 +53,7 @@ public final class VantexScreen extends Screen {
         long maxMiB = runtime.maxMemory() / (1024L * 1024L);
         long allocatedMiB = runtime.totalMemory() / (1024L * 1024L);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("FPS"), left + 20, top + 185, 0xFFAAA6B8);
+        context.drawTextWithShadow(textRenderer, Text.literal("FPS"), left + 20, top + 235, 0xFFAAA6B8);
         context.drawTextWithShadow(textRenderer, Text.literal(Integer.toString(fps)), left + 72, top + 185, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, Text.literal("MEMORY"), left + 150, top + 185, 0xFFAAA6B8);
         context.drawTextWithShadow(textRenderer,
@@ -61,7 +61,7 @@ public final class VantexScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Allocated: " + allocatedMiB + " MiB  •  Java heap in use: " + usedMiB + " MiB"),
-                left + 20, top + 203, 0xFFAAA6B8);
+                left + 20, top + 253, 0xFFAAA6B8);
 
         String particleState = VantexConfig.isParticleDistanceCullingEnabled() ? "Particle: ON" : "Particle: OFF";
         String entityState = VantexConfig.isEntityDistanceCullingEnabled() ? "Entity: ON" : "Entity: OFF";
@@ -72,10 +72,10 @@ public final class VantexScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Click a feature to toggle it. Use +/- to adjust range."),
-                left + 18, top + 250, 0xFFAAA6B8);
+                left + 18, top + 300, 0xFFAAA6B8);
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Right Shift  •  ESC to close"),
-                left + 18, top + 268, 0xFF9B5CFF);
+                left + 18, top + 318, 0xFF9B5CFF);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -98,12 +98,12 @@ public final class VantexScreen extends Screen {
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_1) {
-            return super.mouseClicked(click, doubled);
+            if (inside(mouseX, mouseY, left + 16, hostileY, left + PANEL_WIDTH - 16, hostileY + 42)) {\n            VantexConfig.setHostileMobHide(!VantexConfig.isHostileMobHideEnabled());\n            return true;\n        }\n        return super.mouseClicked(click, doubled);
         }
         double mouseX = click.x();
         double mouseY = click.y();
         int particleY = top + 55;
-        int entityY = top + 105;
+        int entityY = top + 105;\n        int hostileY = top + 155;
         if (inside(mouseX, mouseY, left + 16, particleY, left + PANEL_WIDTH - 16, particleY + 42)) {
             if (mouseX >= left + PANEL_WIDTH - 68 && mouseY >= particleY + 21) {
                 VantexConfig.adjustParticleDistance(mouseX < left + PANEL_WIDTH - 40 ? -16 : 16);
