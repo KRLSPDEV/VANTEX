@@ -4,22 +4,29 @@
 
 VANTEX targets **Minecraft Java Edition 1.21.11**, Java 21, and Fabric. The project is building its own performance systems and interface rather than simply bundling a collection of existing optimization mods.
 
-## Implemented
+## Implemented features
 
 ### Particle distance culling
 
 - Skips drawing billboard particles beyond a configurable camera distance.
 - Particles continue ticking normally; only their rendering is skipped.
 - Default maximum distance: **96 blocks**.
-- Set `particleDistanceCulling=false` or `maxParticleDistance=0` in `config/vantex.properties` to disable the feature.
-- The setting is loaded at startup; restart Minecraft after editing the file.
 
-This is a configurable visibility/performance trade-off, not a guaranteed FPS increase. The actual effect depends on the world, particle count, graphics hardware, and other installed mods.
+### Entity distance culling
+
+- Adds a separate visibility limit for rendered entities.
+- Uses the renderer's camera-distance measurement and leaves vanilla frustum checks intact.
+- Default maximum distance: **128 blocks**.
+- Does **not** change chunk render distance or world simulation distance.
+
+Both features are configurable in `config/vantex.properties`. Set the corresponding `*DistanceCulling=false` option or set its maximum distance to `0` to disable that culling rule. Changes are loaded at game startup; restart Minecraft after editing the file.
+
+These are configurable visibility/performance trade-offs, not guaranteed FPS increases. Their actual effect depends on the scene, entity/particle counts, graphics hardware, and other installed mods.
 
 ## Project goals
 
 - Genuine performance improvements; no fake FPS reporting.
-- Preserve the user's chosen render distance.
+- Preserve the user's chosen chunk render distance.
 - Avoid unnecessary visual-quality reductions.
 - Keep background work lightweight.
 - Support desktop controls and investigate touchscreen-friendly layouts.
@@ -27,8 +34,8 @@ This is a configurable visibility/performance trade-off, not a guaranteed FPS in
 ## Roadmap
 
 1. **Foundation** — Fabric client entrypoint and automated builds.
-2. **Particle culling** — configurable render-distance culling (first implementation).
-3. **Entity visibility** — profile and optimize entity rendering.
+2. **Visibility systems** — configurable particle and entity distance culling.
+3. **Occlusion research** — profile safe ways to skip hidden work without expensive per-frame checks.
 4. **Chunk and render pipeline** — measure bottlenecks before optimizing.
 5. **VANTEX interface** — performance dashboard and in-game settings.
 6. **Compatibility testing** — Sodium, Iris, MobileGlues, Android launchers, and graphics drivers.
@@ -50,7 +57,7 @@ The distributable remapped JAR is written to `build/libs/`.
 
 ## Current status
 
-The initial Fabric scaffold and first particle culling implementation are committed. The GitHub Actions build must pass and the feature still needs in-game testing before it can be considered verified.
+The particle and entity distance-culling implementations are committed. GitHub Actions is checking the latest changes; the code is not considered verified until that build passes and the mod is tested in Minecraft.
 
 ## License
 
