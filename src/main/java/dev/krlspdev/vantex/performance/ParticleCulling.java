@@ -25,7 +25,7 @@ public final class ParticleCulling {
 
         double distanceSquared = particle.getBoundingBox()
                 .getCenter()
-                .squaredDistanceTo(camera.getPos());
+                .squaredDistanceTo(camera.getCameraPos());
 
         if (distanceSquared <= VantexConfig.getMaxParticleDistanceSquared()) {
             return true;
