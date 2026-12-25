@@ -10,9 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/**
- * Small, user-editable configuration stored in config/vantex.properties.
- */
+/** User-editable settings stored in config/vantex.properties. */
 public final class VantexConfig {
     private static final Path CONFIG_PATH =
             FabricLoader.getInstance().getConfigDir().resolve("vantex.properties");
@@ -22,12 +20,10 @@ public final class VantexConfig {
     private static boolean entityDistanceCulling = true;
     private static double maxEntityDistance = 128.0;
 
-    private VantexConfig() {
-    }
+    private VantexConfig() {}
 
     public static void load() {
         Properties properties = new Properties();
-
         if (Files.exists(CONFIG_PATH)) {
             try (InputStream input = Files.newInputStream(CONFIG_PATH)) {
                 properties.load(input);
@@ -35,38 +31,21 @@ public final class VantexConfig {
                 VantexClient.LOGGER.warn("Could not read VANTEX config; using defaults.", exception);
             }
         }
-
-        particleDistanceCulling = Boolean.parseBoolean(
-                properties.getProperty("particleDistanceCulling", "true"));
-
-        try {
-            maxParticleDistance = Double.parseDouble(
-                    properties.getProperty("maxParticleDistance", "96.0"));
-        } catch (NumberFormatException exception) {
-            maxParticleDistance = 96.0;
-            VantexClient.LOGGER.warn("Invalid maxParticleDistance; using 96.0 blocks.");
-        }
-
-        if (!Double.isFinite(maxParticleDistance)) {
-            maxParticleDistance = 96.0;
-        }
-
-        entityDistanceCulling = Boolean.parseBoolean(
-                properties.getProperty("entityDistanceCulling", "true"));
-
-        try {
-            maxEntityDistance = Double.parseDouble(
-                    properties.getProperty("maxEntityDistance", "128.0"));
-        } catch (NumberFormatException exception) {
-            maxEntityDistance = 128.0;
-            VantexClient.LOGGER.warn("Invalid maxEntityDistance; using 128.0 blocks.");
-        }
-
-        if (!Double.isFinite(maxEntityDistance) || maxEntityDistance < 0.0) {
-            maxEntityDistance = 128.0;
-        }
-
+        particleDistanceCulling = Boolean.parseBoolean(properties.getProperty("particleDistanceCulling", "true"));
+        entityDistanceCulling = Boolean.parseBoolean(properties.getProperty("entityDistanceCulling", "true"));
+        maxParticleDistance = readDistance(properties, "maxParticleDistance", 96.0);
+        maxEntityDistance = readDistance(properties, "maxEntityDistance", 128.0);
         save();
+    }
+
+    private static double readDistance(Properties properties, String key, double fallback) {
+        try {
+            double value = Double.parseDouble(properties.getProperty(key, Double.toString(fallback)));
+            return Double.isFinite(value) && value >= 0.0 ? value : fallback;
+        } catch (NumberFormatException exception) {
+            VantexClient.LOGGER.warn("Invalid {}; using {}.", key, fallback);
+            return fallback;
+        }
     }
 
     public static void save() {
@@ -75,10 +54,6 @@ public final class VantexConfig {
         properties.setProperty("maxParticleDistance", Double.toString(maxParticleDistance));
         properties.setProperty("entityDistanceCulling", Boolean.toString(entityDistanceCulling));
         properties.setProperty("maxEntityDistance", Double.toString(maxEntityDistance));
-        properties.setProperty(
-                "comment",
-                "Set particleDistanceCulling=false or maxParticleDistance=0 to disable distance culling.");
-
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             try (OutputStream output = Files.newOutputStream(CONFIG_PATH)) {
@@ -92,16 +67,31 @@ public final class VantexConfig {
     public static boolean isParticleDistanceCullingEnabled() {
         return particleDistanceCulling && maxParticleDistance > 0.0;
     }
-
-    public static double getMaxParticleDistanceSquared() {
-        return maxParticleDistance * maxParticleDistance;
-    }
-
     public static boolean isEntityDistanceCullingEnabled() {
         return entityDistanceCulling && maxEntityDistance > 0.0;
     }
+    public static double getMaxParticleDistanceSquared() { return maxParticleDistance * maxParticleDistance; }
+    public static double getMaxEntityDistanceSquared() { return maxEntityDistance * maxEntityDistance; }
+    public static double getMaxParticleDistance() { return maxParticleDistance; }
+    public static double getMaxEntityDistance() { return maxEntityDistance; }
 
-    public static double getMaxEntityDistanceSquared() {
-        return maxEntityDistance * maxEntityDistance;
+    public static void setParticleDistanceCulling(boolean enabled) {
+        particleDistanceCulling = enabled;
+        save();
+    }
+    public static void setEntityDistanceCulling(boolean enabled) {
+        entityDistanceCulling = enabled;
+        save();
+    }
+    public static void adjustParticleDistance(double amount) {
+        maxParticleDistance = clamp(maxParticleDistance + amount, 16.0, 256.0);
+        save();
+    }
+    public static void adjustEntityDistance(double amount) {
+        maxEntityDistance = clamp(maxEntityDistance + amount, 32.0, 256.0);
+        save();
+    }
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
