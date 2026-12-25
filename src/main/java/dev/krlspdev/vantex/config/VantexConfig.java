@@ -19,6 +19,8 @@ public final class VantexConfig {
 
     private static boolean particleDistanceCulling = true;
     private static double maxParticleDistance = 96.0;
+    private static boolean entityDistanceCulling = true;
+    private static double maxEntityDistance = 128.0;
 
     private VantexConfig() {
     }
@@ -49,6 +51,21 @@ public final class VantexConfig {
             maxParticleDistance = 96.0;
         }
 
+        entityDistanceCulling = Boolean.parseBoolean(
+                properties.getProperty("entityDistanceCulling", "true"));
+
+        try {
+            maxEntityDistance = Double.parseDouble(
+                    properties.getProperty("maxEntityDistance", "128.0"));
+        } catch (NumberFormatException exception) {
+            maxEntityDistance = 128.0;
+            VantexClient.LOGGER.warn("Invalid maxEntityDistance; using 128.0 blocks.");
+        }
+
+        if (!Double.isFinite(maxEntityDistance) || maxEntityDistance < 0.0) {
+            maxEntityDistance = 128.0;
+        }
+
         save();
     }
 
@@ -56,6 +73,8 @@ public final class VantexConfig {
         Properties properties = new Properties();
         properties.setProperty("particleDistanceCulling", Boolean.toString(particleDistanceCulling));
         properties.setProperty("maxParticleDistance", Double.toString(maxParticleDistance));
+        properties.setProperty("entityDistanceCulling", Boolean.toString(entityDistanceCulling));
+        properties.setProperty("maxEntityDistance", Double.toString(maxEntityDistance));
         properties.setProperty(
                 "comment",
                 "Set particleDistanceCulling=false or maxParticleDistance=0 to disable distance culling.");
@@ -76,5 +95,13 @@ public final class VantexConfig {
 
     public static double getMaxParticleDistanceSquared() {
         return maxParticleDistance * maxParticleDistance;
+    }
+
+    public static boolean isEntityDistanceCullingEnabled() {
+        return entityDistanceCulling && maxEntityDistance > 0.0;
+    }
+
+    public static double getMaxEntityDistanceSquared() {
+        return maxEntityDistance * maxEntityDistance;
     }
 }
